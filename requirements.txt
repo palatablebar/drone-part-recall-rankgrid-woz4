@@ -1,0 +1,4 @@
+# Pure Python 3.11 standard library runtime — no external packages required.
+# All BM25 retrieval, Welford compatibility vector search, rank calibration,
+# airspace rule arbitration, IPS click debiasing, SQLite WAL state gating,
+# and HTTP/CLI entrypoints rely exclusively on the Python 3.11 stdlib.

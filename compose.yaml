@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18309:8000"
+    environment:
+      DRONE_RECALL_HOST: "0.0.0.0"
+      DRONE_RECALL_PORT: "8000"
+      DRONE_RECALL_DB_PATH: "/app/runtime/drone_part_recall.db"
+      DRONE_RECALL_POLICY_PATH: "/app/configs/drone_compat_policy.json"
+      DRONE_RECALL_EXPORT_DIR: "/app/runtime/exports"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read()",
+        ]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped

@@ -1,0 +1,221 @@
+{
+  "scenario": "heilongjiang_summer_spray_repair",
+  "query_time": "2026-06-15T06:30:00Z",
+  "airspace_zone": "HEILONGJIANG-NORTH",
+  "pilot_query": {
+    "query_id": "QRY-20260615-001",
+    "pilot_id": "PILOT-HLJ-318",
+    "airframe_model": "T50",
+    "firmware_version": "01.04.0200",
+    "query_text": "T50 离心喷头 无刷电调 52V 折叠桨叶 维修 替换",
+    "top_k": 8,
+    "target_specs": {
+      "rated_voltage_v": 52.0,
+      "max_current_a": 120.0,
+      "mount_pitch_mm": 32.0,
+      "shaft_diameter_mm": 12.0,
+      "flow_rate_lpm": 8.0,
+      "connector_pins": 6.0,
+      "pwm_freq_hz": 400.0,
+      "ip_rating_code": 67.0
+    }
+  },
+  "catalog_parts": [
+    {
+      "sku": "OEM-T50-NOZ-C02",
+      "part_name": "T50 双雾化离心喷头总成",
+      "category": "nozzle",
+      "airframe_models": ["T50", "T40"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 原厂双雾化离心喷头 支持52V母线 IP67防药液腐蚀 8L每分钟均匀雾化 维修替换件",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 18.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 10.0,
+        "flow_rate_lpm": 8.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "OEM-T50-ESC-120A",
+      "part_name": "T50 120A 矢量无刷电调模块",
+      "category": "esc",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.03.0000",
+      "max_firmware": "02.08.9999",
+      "description": "T50 52V 120A 矢量无刷电调 400Hz PWM CAN总线自检 适配原厂碳纤折叠桨叶与电机维修",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "OEM-T50-BLD-5413",
+      "part_name": "T50 54英寸碳纤折叠桨叶套装",
+      "category": "blade",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 原厂高强度碳纤维折叠桨叶 5413 动平衡校准 替换破损桨叶 植保维修必备",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 115.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 4.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 65.0
+      }
+    },
+    {
+      "sku": "OEM-T40-PMP-IMP",
+      "part_name": "T40/T50 磁力叶轮药泵总成",
+      "category": "pump",
+      "airframe_models": ["T40", "T50"],
+      "min_firmware": "01.01.0300",
+      "max_firmware": "02.06.0000",
+      "description": "T40 T50 通用双叶轮磁力药泵 52V 适配离心喷头流量稳定 12L每分钟",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 24.0,
+        "mount_pitch_mm": 34.0,
+        "shaft_diameter_mm": 10.0,
+        "flow_rate_lpm": 12.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "TP-T50-BLD-LITE",
+      "part_name": "副厂轻量碳纤折叠桨叶 T50通用",
+      "category": "blade",
+      "airframe_models": ["T50", "T40"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "副厂轻量碳纤折叠桨叶 适配T50 52V动力系统 替换维修件 需起飞前做动平衡核查",
+      "mod_tags": ["third_party_blade"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 110.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 4.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 65.0
+      }
+    },
+    {
+      "sku": "OEM-T50-ESC-LEGACY",
+      "part_name": "T50 旧版固件电调模块(仅限v01.02以下)",
+      "category": "esc",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.00.0100",
+      "max_firmware": "01.02.9999",
+      "description": "T50 早期无刷电调 52V 120A 仅支持旧版飞控固件 01.02以下",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "MOD-OVL-75L",
+      "part_name": "T50 75L 违规超载改装药箱与增压喷头套件",
+      "category": "mod_kit",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 离心喷头 75L 超载改装药箱 52V 增压泵 违规超载改件",
+      "mod_tags": ["overload_tank"],
+      "is_banned_mod": true,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 8.2,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "MOD-RNG-9000",
+      "part_name": "T50 违规增程双电并联改件 52V大电流电调桥接",
+      "category": "mod_kit",
+      "airframe_models": ["T50", "T40"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 52V 增程改件 双电并联模块 无刷电调桥接 未认证超重改件",
+      "mod_tags": ["unverified_range_extender"],
+      "is_banned_mod": true,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 125.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 66.0
+      }
+    },
+    {
+      "sku": "OEM-P100-NOZ-48V",
+      "part_name": "P100Pro 48V 离心雾化喷头",
+      "category": "nozzle",
+      "airframe_models": ["P100Pro"],
+      "min_firmware": "03.01.0100",
+      "max_firmware": "04.02.9999",
+      "description": "P100Pro 48V 离心喷头 10L每分钟 专用接口 与52V机型不兼容",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "specs": {
+        "rated_voltage_v": 48.0,
+        "max_current_a": 15.0,
+        "mount_pitch_mm": 28.0,
+        "shaft_diameter_mm": 9.0,
+        "flow_rate_lpm": 10.0,
+        "connector_pins": 4.0,
+        "pwm_freq_hz": 300.0,
+        "ip_rating_code": 67.0
+      }
+    }
+  ],
+  "click_logs": [
+    {"sku": "OEM-T50-NOZ-C02", "position": 1, "impressions": 220, "clicks": 44, "logged_propensity": 0.92},
+    {"sku": "OEM-T50-ESC-120A", "position": 4, "impressions": 150, "clicks": 36, "logged_propensity": 0.24},
+    {"sku": "OEM-T50-BLD-5413", "position": 2, "impressions": 180, "clicks": 27, "logged_propensity": 0.58},
+    {"sku": "OEM-T40-PMP-IMP", "position": 6, "impressions": 90, "clicks": 21, "logged_propensity": 0.14},
+    {"sku": "TP-T50-BLD-LITE", "position": 3, "impressions": 160, "clicks": 16, "logged_propensity": 0.42}
+  ]
+}

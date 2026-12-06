@@ -1,0 +1,134 @@
+{
+  "policy_key": "ag-drone-compat-default",
+  "initial_version": 1,
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75,
+    "softmax_temperature": 1.0,
+    "max_score_cap": 1000000.0
+  },
+  "compat_embed": {
+    "variance_epsilon": 1e-12,
+    "feature_order": [
+      "rated_voltage_v",
+      "max_current_a",
+      "mount_pitch_mm",
+      "shaft_diameter_mm",
+      "flow_rate_lpm",
+      "connector_pins",
+      "pwm_freq_hz",
+      "ip_rating_code"
+    ]
+  },
+  "merger": {
+    "rrf_k": 60,
+    "quantile_weight": 0.55,
+    "rrf_weight": 0.45,
+    "channel_weights": {
+      "airframe_bm25": 0.52,
+      "compat_vector": 0.48
+    },
+    "cache_max_entries": 256
+  },
+  "ips_debias": {
+    "min_propensity": 0.05,
+    "max_ips_weight": 12.0,
+    "position_decay_eta": 0.65,
+    "debias_blend_alpha": 0.35
+  },
+  "airframe_firmware_rules": {
+    "T50": {
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "allowed_bus_voltages_v": [52.0, 52.2]
+    },
+    "T40": {
+      "min_firmware": "01.01.0300",
+      "max_firmware": "02.05.9999",
+      "allowed_bus_voltages_v": [52.0, 52.2]
+    },
+    "T25": {
+      "min_firmware": "01.00.0500",
+      "max_firmware": "02.04.9999",
+      "allowed_bus_voltages_v": [52.0]
+    },
+    "P100Pro": {
+      "min_firmware": "03.01.0100",
+      "max_firmware": "04.02.9999",
+      "allowed_bus_voltages_v": [48.0, 51.8]
+    }
+  },
+  "banned_mod_skus": [
+    "MOD-RNG-9000",
+    "MOD-OVL-75L",
+    "MOD-NFZ-BYPASS-X"
+  ],
+  "airspace_ban_rules": [
+    {
+      "rule_id": "RULE-CAAC-NFZ-001",
+      "priority": 100,
+      "action": "DENY",
+      "airspace_zone": "*",
+      "airframe_models": ["*"],
+      "mod_tags": ["nfz_bypass", "gps_spoof", "firmware_crack"],
+      "effective_from": "2025-01-01T00:00:00Z",
+      "effective_until": null,
+      "reason": "National civil aviation ban on no-fly-zone bypass or GNSS spoof hardware"
+    },
+    {
+      "rule_id": "RULE-CAAC-OVL-002",
+      "priority": 90,
+      "action": "DENY",
+      "airspace_zone": "*",
+      "airframe_models": ["T50", "T40", "T25", "P100Pro"],
+      "mod_tags": ["overload_tank", "unverified_range_extender"],
+      "effective_from": "2026-01-01T00:00:00+08:00",
+      "effective_until": "2027-01-01T00:00:00+08:00",
+      "reason": "Prohibited overload spray tank or uncertified range-extender power module"
+    },
+    {
+      "rule_id": "RULE-PROV-SPRAY-003",
+      "priority": 90,
+      "action": "ALLOW",
+      "airspace_zone": "HEILONGJIANG-NORTH",
+      "airframe_models": ["T50"],
+      "mod_tags": ["overload_tank"],
+      "effective_from": "2026-04-01T00:00:00+08:00",
+      "effective_until": "2026-10-01T00:00:00+08:00",
+      "reason": "Provincial test allowance that collides at equal priority with national overload ban"
+    },
+    {
+      "rule_id": "RULE-ZONE-RES-004",
+      "priority": 75,
+      "action": "DENY",
+      "airspace_zone": "AIRPORT-BUFFER-5KM",
+      "airframe_models": ["*"],
+      "mod_tags": ["high_power_rf", "external_relay"],
+      "effective_from": "2026-05-01T00:00:00Z",
+      "effective_until": "2026-11-01T00:00:00Z",
+      "reason": "High-power RF relay parts restricted within 5km airport airspace buffer"
+    },
+    {
+      "rule_id": "RULE-OEM-WARN-005",
+      "priority": 40,
+      "action": "WARN",
+      "airspace_zone": "*",
+      "airframe_models": ["T50", "T40"],
+      "mod_tags": ["third_party_blade"],
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": null,
+      "reason": "Non-OEM carbon folding blade requires dynamic balance check before flight"
+    },
+    {
+      "rule_id": "RULE-OEM-ALLOW-006",
+      "priority": 10,
+      "action": "ALLOW",
+      "airspace_zone": "*",
+      "airframe_models": ["*"],
+      "mod_tags": ["oem_standard"],
+      "effective_from": "2025-01-01T00:00:00Z",
+      "effective_until": null,
+      "reason": "Standard OEM agricultural drone maintenance spare part"
+    }
+  ]
+}

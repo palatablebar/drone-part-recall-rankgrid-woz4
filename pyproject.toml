@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drone-part-recall"
+version = "1.0.0"
+description = "Agricultural plant-protection drone spare parts multi-channel recall and airspace modification compliance engine (Python 3.11 stdlib only)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+drone-part-recall = "drone_part_recall.cli:main"
+drone-part-recall-server = "drone_part_recall.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

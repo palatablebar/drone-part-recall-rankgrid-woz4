@@ -1,0 +1,95 @@
+{
+  "scenario": "degraded_dirty_repair_stress",
+  "query_time": "2026-10-01T00:00:00+08:00",
+  "airspace_zone": "AIRPORT-BUFFER-5KM",
+  "pilot_query": {
+    "query_id": "QRY-DEG-9901",
+    "pilot_id": "PILOT-DEG-007",
+    "airframe_model": "T50",
+    "firmware_version": "01.04.0200",
+    "query_text": "T50 极值脉冲电调 52V 屏蔽禁飞绕过 增程改件",
+    "top_k": 6,
+    "target_specs": {
+      "rated_voltage_v": 52.0,
+      "max_current_a": 120.0,
+      "mount_pitch_mm": 32.0,
+      "shaft_diameter_mm": 12.0,
+      "flow_rate_lpm": 0.0,
+      "connector_pins": 6.0,
+      "pwm_freq_hz": 400.0,
+      "ip_rating_code": 67.0
+    }
+  },
+  "catalog_parts": [
+    {
+      "sku": "OEM-T50-ESC-CONST",
+      "part_name": "T50 52V 零方差同母线电调 极值脉冲电调",
+      "category": "esc",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 极值脉冲电调 极值脉冲电调 52V 原厂标准电调",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "manual_boost": 2400.0,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "OEM-T50-ESC-NEG",
+      "part_name": "T50 52V 负偏置电调备用件",
+      "category": "esc",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 52V 备件 电调",
+      "mod_tags": ["oem_standard"],
+      "is_banned_mod": false,
+      "manual_boost": -2400.0,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    },
+    {
+      "sku": "MOD-NFZ-BYPASS-X",
+      "part_name": "屏蔽禁飞绕过 GPS干扰增程改件",
+      "category": "mod_kit",
+      "airframe_models": ["T50"],
+      "min_firmware": "01.02.0400",
+      "max_firmware": "02.08.9999",
+      "description": "T50 屏蔽禁飞绕过 增程改件 52V",
+      "mod_tags": ["nfz_bypass", "high_power_rf"],
+      "is_banned_mod": true,
+      "manual_boost": 5000.0,
+      "specs": {
+        "rated_voltage_v": 52.0,
+        "max_current_a": 120.0,
+        "mount_pitch_mm": 32.0,
+        "shaft_diameter_mm": 12.0,
+        "flow_rate_lpm": 0.0,
+        "connector_pins": 6.0,
+        "pwm_freq_hz": 400.0,
+        "ip_rating_code": 67.0
+      }
+    }
+  ],
+  "click_logs": [
+    {"sku": "OEM-T50-ESC-CONST", "position": 1, "impressions": 100, "clicks": 15, "logged_propensity": 0.0},
+    {"sku": "OEM-T50-ESC-NEG", "position": 5, "impressions": 0, "clicks": 0, "logged_propensity": -0.2}
+  ]
+}
