@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 import math
 from typing import Any, Mapping
 
+from drone_part_recall.part_channel_merger.contracts import CategoryCoverageEntry
+
 
 @dataclass(frozen=True)
 class IpsDebiasConfig:
@@ -13,6 +15,8 @@ class IpsDebiasConfig:
     max_ips_weight: float = 12.0
     position_decay_eta: float = 0.65
     debias_blend_alpha: float = 0.35
+    terminal_page_size: int = 5
+    max_category_share: float = 0.5
 
     def validate(self) -> None:
         if not (0.0 < self.min_propensity <= 1.0):
@@ -23,6 +27,10 @@ class IpsDebiasConfig:
             raise ValueError("position_decay_eta must be non-negative")
         if not (0.0 <= self.debias_blend_alpha <= 1.0):
             raise ValueError("debias_blend_alpha must lie in [0.0, 1.0]")
+        if self.terminal_page_size < 1:
+            raise ValueError("terminal_page_size must be >= 1")
+        if not (0.0 < self.max_category_share <= 1.0):
+            raise ValueError("max_category_share must lie in (0.0, 1.0]")
 
 
 @dataclass(frozen=True)
@@ -69,6 +77,7 @@ class DebiasedPartCandidate:
     rank_delta: int
     compliance_action: str
     warnings: tuple[str, ...] = ()
+    is_alternate: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -85,6 +94,7 @@ class DebiasedPartCandidate:
             "rank_delta": self.rank_delta,
             "compliance_action": self.compliance_action,
             "warnings": list(self.warnings),
+            "is_alternate": self.is_alternate,
         }
 
 
@@ -97,6 +107,11 @@ class DebiasedRecallResult:
     snips_utility_estimate: float = 0.0
     clipped_propensity_count: int = 0
     zero_impression_skus: tuple[str, ...] = ()
+    requested_categories: tuple[str, ...] = ()
+    covered_categories: tuple[str, ...] = ()
+    uncovered_categories: tuple[str, ...] = ()
+    category_coverage: tuple[CategoryCoverageEntry, ...] = field(default_factory=tuple)
+    displaced_alternates: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -107,4 +122,9 @@ class DebiasedRecallResult:
             "snips_utility_estimate": round(self.snips_utility_estimate, 6),
             "clipped_propensity_count": self.clipped_propensity_count,
             "zero_impression_skus": list(self.zero_impression_skus),
+            "requested_categories": list(self.requested_categories),
+            "covered_categories": list(self.covered_categories),
+            "uncovered_categories": list(self.uncovered_categories),
+            "category_coverage": [c.to_dict() for c in self.category_coverage],
+            "displaced_alternates": list(self.displaced_alternates),
         }

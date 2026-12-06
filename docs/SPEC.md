@@ -32,7 +32,9 @@ M6 firmware_gate_cache ──┴────────────────
 - `airspace_ban_rules`: 带 `priority`、`action`（`DENY` / `WARN` / `ALLOW`）、`airspace_zone`、`effective_from`、`effective_until` 的空域规则列表
 
 ### 2.3 输出契约
-- **合规纠偏召回集**（`debiased_ranking.candidates`）：包含 `sku`、`fused_score`、`raw_ctr`、`effective_propensity`、`ips_weight`、`ips_relevance`、`final_score`、`final_rank`、`rank_delta`、`compliance_action`、`warnings`。
+- **合规纠偏召回集**（`debiased_ranking.candidates`）：包含 `sku`、`fused_score`、`raw_ctr`、`effective_propensity`、`ips_weight`、`ips_relevance`、`final_score`、`final_rank`、`rank_delta`、`compliance_action`、`warnings`、`is_alternate`（前页之外的候补件）。
+- **品类覆盖终排**（`debiased_ranking` 顶层）：`requested_categories`（由检索词或请求显式声明推断的配齐品类）、`covered_categories` / `uncovered_categories`、`category_coverage`（每类 `front_count` / `total_count` / `requested` / `share`）与 `displaced_alternates`（因覆盖重排被前移到候补的原顺序件）。终排前页保留最相关单件于首位，单品类在前页的占比受 `max_category_share` 约束，命中存在的请求品类各保底一席；候选总数守恒，被挤出前页的件以 `is_alternate=true` 候补返回。
+- **通道可靠性**（`merged_recall.channel_reliability` / `merged_recall.category_coverage`）：记录每个通道融合时的实际权重系数与其命中品类分布。当兼容向量通道全维零方差时，该通道按 `degenerate_channel_reliability` 降权融合，不得以满权重挤掉文本召回。
 - **空域禁改件拦截单**（`airspace_compliance.blocked_tickets`）：包含 `ticket_id`、`sku`、`policy_version`、`rule_id`、`block_category`（`banned_mod_sku` / `firmware_incompatible` / `airframe_mismatch` / `voltage_gate_mismatch` / `airspace_rule_deny` / `missing_compliance_metadata`）、`reason`、`airspace_zone`、`evaluated_at`。
 - **守恒审计台账**（`audit_record`）：记录 `conservation_ok` 及四项核验不变量，持久化至 SQLite WAL 表 `recall_audit_ledger` 与 `blocked_mod_tickets`，导出报告采用同目录临时文件 `fsync` + `os.replace` 原子替换并附带 `report_checksum_sha256`。
 

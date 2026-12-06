@@ -28,13 +28,17 @@
       "airframe_bm25": 0.52,
       "compat_vector": 0.48
     },
-    "cache_max_entries": 256
+    "cache_max_entries": 256,
+    "degenerate_channel_reliability": 0.25,
+    "max_category_share": 0.5
   },
   "ips_debias": {
     "min_propensity": 0.05,
     "max_ips_weight": 12.0,
     "position_decay_eta": 0.65,
-    "debias_blend_alpha": 0.35
+    "debias_blend_alpha": 0.35,
+    "terminal_page_size": 5,
+    "max_category_share": 0.5
   },
   "airframe_firmware_rules": {
     "T50": {

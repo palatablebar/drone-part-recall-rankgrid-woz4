@@ -36,6 +36,9 @@ from drone_part_recall.part_channel_merger import (
     MergerConfig,
     PartChannelMergerService,
 )
+from drone_part_recall.part_channel_merger.coverage_ranker import (
+    infer_requested_categories,
+)
 from drone_part_recall.pilot_click_debias import (
     IpsDebiasConfig,
     PilotClickDebiasService,
@@ -103,6 +106,10 @@ class DroneRecallOrchestrator:
                     or {"airframe_bm25": 0.52, "compat_vector": 0.48}
                 ),
                 cache_max_entries=int(merger_cfg.get("cache_max_entries", 256)),
+                degenerate_channel_reliability=float(
+                    merger_cfg.get("degenerate_channel_reliability", 0.25)
+                ),
+                max_category_share=float(merger_cfg.get("max_category_share", 0.5)),
             )
         )
         gate_service.register_invalidation_listener(merger_service.invalidate_for_policy)
@@ -114,6 +121,8 @@ class DroneRecallOrchestrator:
                 max_ips_weight=float(ips_cfg.get("max_ips_weight", 12.0)),
                 position_decay_eta=float(ips_cfg.get("position_decay_eta", 0.65)),
                 debias_blend_alpha=float(ips_cfg.get("debias_blend_alpha", 0.35)),
+                terminal_page_size=int(ips_cfg.get("terminal_page_size", 5)),
+                max_category_share=float(ips_cfg.get("max_category_share", 0.5)),
             )
         )
 
@@ -195,6 +204,7 @@ class DroneRecallOrchestrator:
         firmware_version = str(q.get("firmware_version", "01.04.0200"))
         query_text = str(q.get("query_text", ""))
         top_k = int(q.get("top_k", 8))
+        terminal_page_size = int(q.get("terminal_page_size", top_k))
         target_specs = dict(q.get("target_specs") or {"rated_voltage_v": 52.0})
         airspace_zone = str(payload.get("airspace_zone", q.get("airspace_zone", "HEILONGJIANG-NORTH")))
         query_time = str(payload.get("query_time", q.get("query_time", "2026-06-15T06:30:00Z")))
@@ -217,6 +227,18 @@ class DroneRecallOrchestrator:
                 top_k=max(top_k, 10),
             )
         )
+        requested_categories_raw = q.get("requested_categories")
+        explicit_categories = (
+            tuple(str(c) for c in requested_categories_raw)
+            if requested_categories_raw is not None
+            else None
+        )
+        inferred_categories = (
+            explicit_categories
+            if explicit_categories is not None
+            else infer_requested_categories(query_text)
+        )
+
         merged_res = self.merger_service.merge_channel_results(
             query_id=query_id,
             bm25_result=bm25_res,
@@ -224,6 +246,7 @@ class DroneRecallOrchestrator:
             policy_snapshot=snapshot,
             top_k=top_k,
             use_cache=True,
+            requested_categories=inferred_categories,
         )
         block_res = self.blocker_service.filter_merged_candidates(
             merged=merged_res,
@@ -244,6 +267,9 @@ class DroneRecallOrchestrator:
         debiased_res = self.debias_service.debias_approved_parts(
             block_result=block_res,
             click_logs=logs,
+            query_text=query_text,
+            page_size=terminal_page_size,
+            requested_categories=inferred_categories,
         )
         audit_record = self.ledger_service.record_pipeline_audit(
             pilot_id=pilot_id,

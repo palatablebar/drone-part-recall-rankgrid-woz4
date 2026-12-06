@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from drone_part_recall.part_channel_merger.contracts import (
+    CategoryCoverageSnapshot,
     ChannelCandidate,
     MergedPartCandidate,
     MergedRecallResult,
@@ -11,6 +12,7 @@ from drone_part_recall.part_channel_merger.contracts import (
 from drone_part_recall.part_channel_merger.service import PartChannelMergerService
 
 __all__ = [
+    "CategoryCoverageSnapshot",
     "ChannelCandidate",
     "MergedPartCandidate",
     "MergedRecallResult",

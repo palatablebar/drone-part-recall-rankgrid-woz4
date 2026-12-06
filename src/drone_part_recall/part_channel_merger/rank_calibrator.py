@@ -10,6 +10,7 @@ from drone_part_recall.part_channel_merger.contracts import (
     MergedPartCandidate,
     MergerConfig,
 )
+from drone_part_recall.part_channel_merger.coverage_ranker import plan_category_coverage
 
 
 def calibrate_channel_scores(
@@ -66,12 +67,31 @@ def fuse_calibrated_channels(
     config: MergerConfig,
     channel_weights: Mapping[str, float] | None = None,
     top_k: int = 10,
-) -> tuple[list[MergedPartCandidate], tuple[str, ...], tuple[str, ...], str]:
-    """Fuse arbitrary heterogeneous recall channels with scale invariance and empty guards."""
+    channel_reliability: Mapping[str, float] | None = None,
+    requested_categories: Sequence[str] = (),
+) -> tuple[list[MergedPartCandidate], tuple[str, ...], tuple[str, ...], str, dict[str, float]]:
+    """Fuse arbitrary heterogeneous recall channels with scale invariance and empty guards.
+
+    ``channel_reliability`` down-weights channels whose evidence is degenerate
+    (e.g. an all-zero-variance compatibility vector) so they cannot squeeze out a
+    more trustworthy lexical channel at full weight. Reliability never zeroes a
+    channel; it only scales its fusion weight.
+
+    When ``config.enable_category_coverage`` is set, the top-``k`` cut is chosen
+    coverage-aware: one category may not fill the whole page, and every
+    ``requested_categories`` entry gets a slot when a candidate exists.
+    """
     config.validate()
     if top_k <= 0 or not channels:
         empty_names = tuple(sorted(channels.keys())) if channels else ()
-        return [], (), empty_names, "empty_recall"
+        return [], (), empty_names, "empty_recall", {}
+
+    reliability_map = dict(config.default_channel_reliability)
+    if channel_reliability:
+        for ch_name, r_val in channel_reliability.items():
+            parsed = float(r_val)
+            if math.isfinite(parsed) and parsed > 0.0:
+                reliability_map[ch_name] = parsed
 
     weights_map = dict(config.default_channel_weights)
     if channel_weights:
@@ -97,10 +117,14 @@ def fuse_calibrated_channels(
                 meta_by_sku[item.sku] = (item.part_name, item.category)
 
     if not active_channels or not meta_by_sku:
-        return [], (), tuple(empty_channels), "empty_recall"
+        return [], (), tuple(empty_channels), "empty_recall", {}
 
-    total_ch_weight = math.fsum(weights_map.get(ch, 1.0) for ch in active_channels)
+    effective_weights = {
+        ch: weights_map.get(ch, 1.0) * reliability_map.get(ch, 1.0) for ch in active_channels
+    }
+    total_ch_weight = math.fsum(effective_weights.values())
     if total_ch_weight <= 0.0:
+        effective_weights = {ch: 1.0 for ch in active_channels}
         total_ch_weight = float(len(active_channels))
 
     q_weight = config.quantile_weight / (config.quantile_weight + config.rrf_weight)
@@ -122,16 +146,29 @@ def fuse_calibrated_channels(
             q_map[ch_name] = q_s
             rrf_map[ch_name] = rrf_s
             sources.append(ch_name)
-            norm_w = weights_map.get(ch_name, 1.0) / total_ch_weight
+            norm_w = effective_weights[ch_name] / total_ch_weight
             fused += norm_w * (q_weight * q_s + r_weight * rrf_s)
         merged_rows.append((fused, sku, raw_map, q_map, rrf_map, tuple(sources)))
 
     merged_rows.sort(key=lambda row: (-round(row[0], 12), row[1]))
 
+    if config.enable_category_coverage and len(merged_rows) > top_k:
+        plan = plan_category_coverage(
+            ordered=[(row[1], meta_by_sku[row[1]][1]) for row in merged_rows],
+            front_size=top_k,
+            requested_categories=requested_categories,
+            max_category_share=config.max_category_share,
+        )
+        selected_rows = [merged_rows[idx] for idx in plan.front_indices]
+        # Keep the returned page in strict fused-score order for downstream readouts.
+        selected_rows.sort(key=lambda row: (-round(row[0], 12), row[1]))
+    else:
+        selected_rows = merged_rows[:top_k]
+
     degraded_mode = "normal" if not empty_channels else "single_channel_fallback"
     result: list[MergedPartCandidate] = []
     for rank_idx, (fused, sku, raw_map, q_map, rrf_map, sources) in enumerate(
-        merged_rows[:top_k],
+        selected_rows,
         start=1,
     ):
         part_name, category = meta_by_sku[sku]
@@ -148,4 +185,7 @@ def fuse_calibrated_channels(
                 source_channels=sources,
             )
         )
-    return result, tuple(active_channels), tuple(empty_channels), degraded_mode
+    used_reliability = {
+        ch: round(reliability_map.get(ch, 1.0), 6) for ch in active_channels
+    }
+    return result, tuple(active_channels), tuple(empty_channels), degraded_mode, used_reliability
